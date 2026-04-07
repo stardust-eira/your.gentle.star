@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#10081e" />
+  <title>للنور متّسع</title>
+
+  <meta name="application-name" content="للنور متّسع" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="للنور متّسع" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="icon" type="image/png" id="appFavicon" />
+  <link rel="shortcut icon" type="image/png" id="appShortcutIcon" />
+  <link rel="apple-touch-icon" id="appAppleTouchIcon" />
+  <link rel="manifest" id="appManifest" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --hold:0;
+      --embrace:0;
+      --energy:.22;
+      --lens:0;
+      --flash:0;
+      --ringFill:0deg;
+      --panelBlur:16px;
+      --panelBgTop: rgba(255,255,255,.085);
+      --panelBgBottom: rgba(255,255,255,.03);
+      --panelBorder: rgba(255,255,255,.12);
+      --shadowLift: 0 18px 52px rgba(0,0,0,.22);
+      --stageMax: 390px;
+      --sceneGap: 16px;
+      --textSoft: rgba(239,232,255,.92);
+      --textHint: rgba(215,205,255,.86);
+      --focus: #ffe48f;
+    }
+
+    html,body{
+      width:100%;
+      min-height:100%;
+      margin:0;
+      padding:0;
+    }
+
+    *{
+      box-sizing:border-box;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    html{
+      color-scheme:dark;
+    }
+
+    body{
+      overflow:hidden;
+      overscroll-behavior:none;
+      color:#fff;
+      font-family:"Alexandria",system-ui,sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(167,130,255,.22), transparent 30%),
+        radial-gradient(circle at 14% 16%, rgba(255,217,111,.10), transparent 18%),
+        radial-gradient(circle at 84% 18%, rgba(122,226,255,.10), transparent 22%),
+        linear-gradient(180deg, #2b144f 0%, #150927 40%, #090410 72%, #040209 100%);
+    }
+
+    body.quality-low{
+      --panelBlur:10px;
+      --shadowLift:0 12px 34px rgba(0,0,0,.18);
+    }
+
+    body.quality-reduced{
+      --panelBlur:0px;
+      --shadowLift:0 10px 24px rgba(0,0,0,.14);
+      --sceneGap:12px;
+    }
+
+    button{
+      font:inherit;
+    }
+
+    canvas{
+      position:fixed;
+      inset:0;
+      display:block;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .background{
+      position:fixed;
+      inset:0;
+      z-index:1;
+      pointer-events:none;
+      overflow:hidden;
+    }
+
+    .orb,
+    .beam{
+      position:absolute;
+      mix-blend-mode:screen;
+      pointer-events:none;
+      opacity:.22;
+    }
+
+    .orb{
+      border-radius:50%;
+      filter:blur(42px);
+      animation:floatOrb 15s ease-in-out infinite;
+    }
+
+    .orb1{
+      width:280px;
+      height:280px;
+      top:3%;
+      left:2%;
+      background:rgba(255,219,116,.18);
+    }
+
+    .orb2{
+      width:330px;
+      height:330px;
+      bottom:2%;
+      right:3%;
+      background:rgba(167,130,255,.15);
+      animation-delay:2s;
+    }
+
+    .orb3{
+      width:220px;
+      height:220px;
+      top:22%;
+      right:12%;
+      background:rgba(122,226,255,.14);
+      animation-delay:4s;
+    }
+
+    .beam{
+      width:38vw;
+      max-width:360px;
+      height:170px;
+      filter:blur(24px);
+      animation:beamDrift 18s ease-in-out infinite;
+    }
+
+    .beam.one{
+      top:-4%;
+      left:-4%;
+      background:linear-gradient(110deg, rgba(255,222,131,.26), rgba(255,255,255,0));
+      transform:rotate(-10deg);
+    }
+
+    .beam.two{
+      top:-4%;
+      right:-4%;
+      background:linear-gradient(250deg, rgba(120,226,255,.18), rgba(255,255,255,0));
+      transform:rotate(8deg);
+      animation-delay:3s;
+    }
+
+    .cinema-vignette{
+      position:absolute;
+      inset:0;
+      background:radial-gradient(circle at center, transparent 34%, rgba(4,2,10,.26) 70%, rgba(4,2,10,.76) 100%);
+      opacity:calc(.72 + var(--hold)*.24);
+      transition:opacity .18s linear;
+    }
+
+    .white-bloom{
+      position:fixed;
+      inset:0;
+      z-index:4;
+      pointer-events:none;
+      opacity:var(--flash);
+      mix-blend-mode:screen;
+      background:radial-gradient(circle at center, rgba(255,255,255,.98) 0%, rgba(255,250,237,.92) 22%, rgba(255,242,210,.62) 38%, rgba(255,255,255,0) 76%);
+      transition:opacity .06s linear;
+    }
+
+    .splash{
+      position:fixed;
+      inset:0;
+      z-index:20;
+      display:grid;
+      place-items:center;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(136,180,255,.10), transparent 26%),
+        radial-gradient(circle at 50% 46%, rgba(255,225,146,.08), transparent 18%),
+        linear-gradient(180deg, rgba(6,7,15,.97), rgba(3,5,11,.98));
+      transition:opacity .8s ease, visibility .8s ease;
+    }
+
+    .splash.hidden{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+    }
+
+    .splash-inner{
+      text-align:center;
+      padding:24px 18px;
+      animation:splashFloat 4.2s ease-in-out infinite;
+    }
+
+    .splash-star{
+      width:78px;
+      height:78px;
+      margin:0 auto 14px;
+      clip-path:polygon(50% 0%,62% 33%,100% 35%,70% 56%,81% 95%,50% 74%,19% 95%,30% 56%,0% 35%,38% 33%);
+      background:linear-gradient(145deg, #fff9d5 0%, #ffe88d 26%, #ffd762 52%, #ffbf46 100%);
+      box-shadow:0 0 22px rgba(255,225,120,.72);
+    }
+
+    .splash-title{
+      font-family:"Noto Naskh Arabic",serif;
+      font-size:clamp(1.5rem, 6vw, 2.2rem);
+      line-height:1.35;
+      color:#fff8e7;
+      margin-bottom:6px;
+    }
+
+    .splash-sub{
+      color:rgba(244,248,255,.78);
+      font-size:.82rem;
+      line-height:1.85;
+    }
+
+    .scene{
+      position:relative;
+      z-index:3;
+      width:100%;
+      max-width:1080px;
+      min-height:100svh;
+      min-height:100dvh;
+      margin:0 auto;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        14px
+        max(16px, env(safe-area-inset-bottom))
+        14px;
+      display:grid;
+      grid-template-rows:auto minmax(0,1fr) auto;
+      gap:var(--sceneGap);
+      align-items:center;
+      justify-items:center;
+    }
+
+    .copy-panel{
+      position:relative;
+      width:min(96vw,820px);
+      min-height:150px;
+      padding:15px 16px 14px;
+      border-radius:22px;
+      background:linear-gradient(180deg, var(--panelBgTop), var(--panelBgBottom));
+      border:1px solid var(--panelBorder);
+      box-shadow:var(--shadowLift);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      isolation:isolate;
+    }
+
+    .copy-panel::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at top center, rgba(255,255,255,.08), transparent 32%),
+        linear-gradient(180deg, rgba(255,255,255,.014), transparent 38%);
+      z-index:-1;
+    }
+
+    .frost{
+      position:absolute;
+      inset:0;
+      backdrop-filter:blur(var(--panelBlur));
+      -webkit-backdrop-filter:blur(var(--panelBlur));
+      z-index:-2;
+    }
+
+    .whisper-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      align-self:center;
+      margin:0 auto 10px;
+      padding:7px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color:rgba(255,255,255,.88);
+      font-size:.74rem;
+      font-weight:500;
+      white-space:nowrap;
+    }
+
+    .whisper-badge::before{
+      content:"✦";
+      color:#ffd96f;
+      font-size:.75rem;
+    }
+
+    .copy-viewport{
+      min-height:96px;
+      display:grid;
+      place-items:center;
+    }
+
+    .copy-content{
+      width:100%;
+      transition:opacity .34s ease, transform .34s ease;
+      opacity:1;
+      transform:translateY(0);
+      will-change:opacity, transform;
+    }
+
+    .copy-content.changing{
+      opacity:0;
+      transform:translateY(6px);
+    }
+
+    .message{
+      max-width:720px;
+      margin:0 auto 6px;
+      font-family:"Noto Naskh Arabic",serif;
+      font-size:clamp(1.02rem, 2.2vw, 1.46rem);
+      line-height:1.54;
+      color:#fff8e8;
+      text-align:center;
+      text-shadow:0 0 8px rgba(255,236,170,.14);
+    }
+
+    .subtext{
+      max-width:620px;
+      margin:0 auto;
+      text-align:center;
+      font-size:.79rem;
+      line-height:1.78;
+      color:var(--textSoft);
+    }
+
+    .hint{
+      max-width:620px;
+      margin:8px auto 0;
+      text-align:center;
+      font-size:.74rem;
+      line-height:1.76;
+      color:var(--textHint);
+    }
+
+    .stage{
+      width:100%;
+      height:100%;
+      display:grid;
+      place-items:center;
+      min-height:260px;
+      align-self:stretch;
+    }
+
+    .star-shell{
+      position:relative;
+      width:min(84vw, var(--stageMax));
+      aspect-ratio:1 / 1;
+      display:grid;
+      place-items:center;
+      contain:layout style paint;
+    }
+
+    .ground-glow{
+      position:absolute;
+      bottom:9%;
+      width:48%;
+      height:8%;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(255,224,126,.20), rgba(255,224,126,.08), transparent 74%);
+      filter:blur(10px);
+      opacity:calc(.62 + var(--embrace)*.28 + var(--hold)*.32);
+    }
+
+    .charge-ring{
+      position:absolute;
+      inset:10%;
+      border-radius:50%;
+      opacity:calc(.08 + var(--hold)*.64);
+      background:conic-gradient(
+        from 180deg,
+        rgba(255,255,255,.01) 0deg,
+        rgba(255,217,111,.74) var(--ringFill),
+        rgba(120,226,255,.08) calc(var(--ringFill) + 16deg),
+        rgba(255,255,255,.01) 360deg
+      );
+      -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0);
+      mask:radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0);
+    }
+
+    .star-aura{
+      position:absolute;
+      width:64%;
+      height:64%;
+      border-radius:50%;
+      background:
+        radial-gradient(circle, rgba(255,238,148,.44) 0%, rgba(255,213,90,.16) 42%, rgba(124,222,255,.10) 58%, rgba(166,128,255,.09) 68%, transparent 76%);
+      filter:blur(15px);
+      transform:scale(calc(1 + var(--energy)*.25));
+      opacity:calc(.78 + var(--energy)*.22);
+      animation:breatheGlow 3.2s ease-in-out infinite;
+    }
+
+    .lens-core{
+      position:absolute;
+      width:48%;
+      height:48%;
+      border-radius:50%;
+      pointer-events:none;
+      opacity:calc(var(--lens)*.85);
+      transform:scale(calc(.82 + var(--lens)*.36));
+      filter:blur(calc(3px + var(--lens)*4px));
+      background:radial-gradient(circle, rgba(255,255,255,.14) 0%, rgba(255,232,144,.08) 18%, rgba(22,12,38,.22) 36%, rgba(8,4,16,.84) 58%, rgba(8,4,16,0) 76%);
+    }
+
+    .inner-halo{
+      position:absolute;
+      width:54%;
+      height:54%;
+      border-radius:50%;
+      border:2px solid rgba(255,242,188,.18);
+      box-shadow:0 0 16px rgba(255,228,130,.12);
+      opacity:calc(.34 + var(--hold)*.34);
+      transform:scale(calc(1 + var(--hold)*.12));
+    }
+
+    .orbit-crown{
+      position:absolute;
+      border-radius:50%;
+      pointer-events:none;
+      filter:blur(.08px);
+    }
+
+    .crown-one{
+      inset:5%;
+      opacity:calc(.14 + var(--hold)*.30);
+      background:conic-gradient(
+        from 90deg,
+        transparent 0deg 28deg,
+        rgba(255,223,134,.46) 38deg 120deg,
+        transparent 146deg 228deg,
+        rgba(120,226,255,.24) 248deg 312deg,
+        transparent 334deg 360deg
+      );
+      -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0);
+      mask:radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0);
+      animation:haloSpin 22s linear infinite;
+    }
+
+    .crown-two{
+      inset:0;
+      opacity:calc(.08 + var(--hold)*.18);
+      background:conic-gradient(
+        from 210deg,
+        transparent 0deg 58deg,
+        rgba(184,154,255,.28) 70deg 138deg,
+        transparent 160deg 246deg,
+        rgba(255,226,148,.24) 262deg 326deg,
+        transparent 344deg 360deg
+      );
+      -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0);
+      mask:radial-gradient(farthest-side, transparent calc(100% - 2px), #000 0);
+      animation:haloSpinReverse 18s linear infinite;
+    }
+
+    .star-button{
+      position:relative;
+      width:min(58vw, 220px);
+      aspect-ratio:1/1;
+      border:none;
+      border-radius:24px;
+      background:transparent;
+      padding:0;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      user-select:none;
+      touch-action:none;
+      outline:none;
+      transform:translateY(calc(var(--embrace)*-5px)) scale(calc(1 + var(--embrace)*.10 + var(--hold)*.07));
+      animation:floatStar 4.2s ease-in-out infinite;
+      transition:transform .12s ease;
+    }
+
+    .star-button:active{
+      transform:translateY(calc(var(--embrace)*-5px)) scale(calc(.988 + var(--embrace)*.09 + var(--hold)*.07));
+    }
+
+    .star-button:focus-visible{
+      outline:3px solid var(--focus);
+      outline-offset:4px;
+    }
+
+    .embrace-band{
+      position:absolute;
+      top:50%;
+      width:43%;
+      height:13%;
+      border-radius:999px;
+      background:linear-gradient(90deg, rgba(255,255,255,.24), rgba(255,231,139,.76), rgba(255,199,86,.86));
+      box-shadow:0 0 14px rgba(255,214,108,.18);
+      opacity:calc(.86 + var(--embrace)*.06);
+      transition:transform .08s linear;
+    }
+
+    .embrace-band::after{
+      content:"";
+      position:absolute;
+      top:50%;
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      transform:translateY(-50%);
+      background:radial-gradient(circle at 35% 35%, #fff7d1, #ffd965 58%, #ffbf46 100%);
+      box-shadow:0 0 10px rgba(255,220,128,.26);
+    }
+
+    .band-left{
+      left:-2%;
+      transform-origin:right center;
+      transform:translateX(calc(var(--embrace)*25px + var(--hold)*6px)) rotate(calc(18deg - var(--embrace)*28deg - var(--hold)*7deg));
+    }
+
+    .band-left::after{ right:-9px; }
+
+    .band-right{
+      right:-2%;
+      transform-origin:left center;
+      transform:translateX(calc(var(--embrace)*-25px - var(--hold)*6px)) rotate(calc(-18deg + var(--embrace)*28deg + var(--hold)*7deg));
+    }
+
+    .band-right::after{ left:-9px; }
+
+    .modern-star{
+      position:relative;
+      width:82%;
+      height:82%;
+      display:grid;
+      place-items:center;
+    }
+
+    .star-shape{
+      position:absolute;
+      inset:0;
+      clip-path:polygon(50% 0%,62% 33%,100% 35%,70% 56%,81% 95%,50% 74%,19% 95%,30% 56%,0% 35%,38% 33%);
+      background:
+        radial-gradient(circle at 36% 24%, rgba(255,255,255,.92) 0 12%, transparent 28%),
+        linear-gradient(145deg, #fff9d5 0%, #ffe88d 24%, #ffd762 48%, #ffc640 74%, #ffb333 100%);
+      box-shadow:
+        0 0 20px rgba(255,225,120,.78),
+        0 0 44px rgba(255,201,75,.20),
+        inset 0 -16px 22px rgba(255,149,19,.18),
+        inset 0 12px 16px rgba(255,255,255,.42);
+      filter:saturate(calc(1 + var(--hold)*.38)) brightness(calc(1 + var(--energy)*.14));
+    }
+
+    .star-shape::before{
+      content:"";
+      position:absolute;
+      inset:10%;
+      clip-path:inherit;
+      background:
+        radial-gradient(circle at 34% 28%, rgba(255,255,255,.84), transparent 35%),
+        radial-gradient(circle at 60% 62%, rgba(255,243,195,.14), transparent 50%);
+      opacity:.95;
+    }
+
+    .star-sheen{
+      position:absolute;
+      width:46%;
+      height:22%;
+      top:23%;
+      left:27%;
+      border-radius:999px;
+      background:linear-gradient(180deg, rgba(255,255,255,.52), rgba(255,255,255,.10), rgba(255,255,255,0));
+      filter:blur(1px);
+      transform:rotate(-12deg);
+      opacity:calc(.50 + var(--hold)*.10);
+      pointer-events:none;
+    }
+
+    .spark{
+      position:absolute;
+      width:11px;
+      height:11px;
+      border-radius:50%;
+      background:radial-gradient(circle, #ffffff 0%, #fff2ac 45%, rgba(255,255,255,0) 72%);
+      box-shadow:0 0 10px rgba(255,255,255,.7);
+      animation:sparkle 2.4s ease-in-out infinite;
+      opacity:calc(.62 + var(--energy)*.18);
+    }
+
+    .spark::before,
+    .spark::after{
+      content:"";
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%, -50%);
+      background:rgba(255,255,255,.9);
+      border-radius:10px;
+    }
+
+    .spark::before{ width:2px; height:18px; }
+    .spark::after{ width:18px; height:2px; }
+
+    .spark-a{ top:10%; left:12%; }
+    .spark-b{ top:18%; right:10%; animation-delay:.5s; }
+    .spark-c{ bottom:14%; left:10%; animation-delay:1s; }
+    .spark-d{ bottom:10%; right:12%; animation-delay:1.5s; }
+
+    .face{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+    }
+
+    .eye{
+      position:absolute;
+      top:42.8%;
+      width:8%;
+      height:11%;
+      background:linear-gradient(180deg, #63417a, #4d3165);
+      border-radius:45px;
+      animation:blink 5.2s infinite;
+      box-shadow:inset 0 -1px 0 rgba(255,255,255,.08);
+      transition:transform .14s linear, top .14s linear, height .14s linear;
+    }
+
+    .eye::before{
+      content:"";
+      position:absolute;
+      width:30%;
+      height:24%;
+      background:rgba(255,255,255,.92);
+      border-radius:50%;
+      top:16%;
+      left:16%;
+    }
+
+    .eye-left{ left:33.5%; }
+    .eye-right{ right:33.5%; }
+
+    .blush{
+      position:absolute;
+      top:53%;
+      width:10%;
+      height:5%;
+      background:rgba(255,156,188,.48);
+      border-radius:50%;
+      filter:blur(1px);
+      opacity:calc(.72 + var(--embrace)*.14);
+    }
+
+    .blush-left{ left:24%; }
+    .blush-right{ right:24%; }
+
+    .mouth{
+      position:absolute;
+      left:50%;
+      top:57%;
+      width:14%;
+      height:6%;
+      transform:translateX(-50%);
+      border-bottom:3.2px solid #a16d95;
+      border-radius:0 0 30px 30px;
+      transition:width .14s linear, height .14s linear, top .14s linear, border-bottom-width .14s linear;
+    }
+
+    .star-shell.hug-state .mouth{
+      width:16.5%;
+      height:6.6%;
+      border-bottom-width:4px;
+    }
+
+    .star-shell.deep-hold .eye{
+      top:44%;
+      height:10%;
+      transform:scaleY(.18);
+      animation:none;
+    }
+
+    .star-shell.deep-hold .mouth{
+      width:15%;
+      height:6%;
+      top:58%;
+      border-bottom-width:4px;
+    }
+
+    .footer-note{
+      max-width:620px;
+      margin:0;
+      text-align:center;
+      font-size:.75rem;
+      line-height:1.78;
+      color:rgba(233,226,255,.86);
+    }
+
+    .visually-hidden{
+      position:absolute !important;
+      width:1px !important;
+      height:1px !important;
+      padding:0 !important;
+      margin:-1px !important;
+      overflow:hidden !important;
+      clip:rect(0,0,0,0) !important;
+      white-space:nowrap !important;
+      border:0 !important;
+    }
+
+    @keyframes floatOrb{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-14px); }
+    }
+
+    @keyframes beamDrift{
+      0%,100%{ transform:translateY(0) rotate(0deg); }
+      50%{ transform:translateY(8px) rotate(3deg); }
+    }
+
+    @keyframes floatStar{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-10px); }
+    }
+
+    @keyframes splashFloat{
+      0%,100%{ transform:translateY(0); }
+      50%{ transform:translateY(-4px); }
+    }
+
+    @keyframes breatheGlow{
+      0%,100%{
+        transform:scale(calc(1 + var(--energy)*.16));
+        opacity:.88;
+      }
+      50%{
+        transform:scale(calc(1.06 + var(--energy)*.25));
+        opacity:1;
+      }
+    }
+
+    @keyframes blink{
+      0%,46%,49%,100%{ transform:scaleY(1); }
+      47%,48%{ transform:scaleY(.12); }
+    }
+
+    @keyframes sparkle{
+      0%,100%{ transform:scale(.86); opacity:.64; }
+      50%{ transform:scale(1.18); opacity:1; }
+    }
+
+    @keyframes haloSpin{
+      from{ transform:rotate(0deg); }
+      to{ transform:rotate(360deg); }
+    }
+
+    @keyframes haloSpinReverse{
+      from{ transform:rotate(360deg); }
+      to{ transform:rotate(0deg); }
+    }
+
+    @media (max-width: 760px){
+      :root{
+        --stageMax: 340px;
+      }
+
+      .scene{
+        padding:
+          max(14px, env(safe-area-inset-top))
+          12px
+          max(14px, env(safe-area-inset-bottom))
+          12px;
+      }
+
+      .copy-panel{
+        min-height:144px;
+        padding:14px 12px 13px;
+        border-radius:20px;
+      }
+
+      .message{
+        font-size:clamp(.98rem, 4.4vw, 1.28rem);
+        line-height:1.56;
+      }
+
+      .subtext{
+        font-size:.75rem;
+      }
+
+      .hint,
+      .footer-note{
+        font-size:.69rem;
+      }
+
+      .star-shell{
+        width:min(88vw, var(--stageMax));
+      }
+
+      .star-button{
+        width:min(60vw, 205px);
+      }
+
+      .embrace-band::after{
+        width:15px;
+        height:15px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *,
+      *::before,
+      *::after{
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:.01ms !important;
+        scroll-behavior:auto !important;
+      }
+    }
+
+    body.quality-low .orb,
+    body.quality-low .beam,
+    body.quality-reduced .orb,
+    body.quality-reduced .beam{
+      display:none;
+    }
+
+    body.quality-low .frost,
+    body.quality-reduced .frost{
+      backdrop-filter:none;
+      -webkit-backdrop-filter:none;
+    }
+
+    body.quality-low .spark,
+    body.quality-reduced .spark{
+      box-shadow:none;
+    }
+
+    body.quality-reduced .spark,
+    body.quality-reduced .crown-two,
+    body.quality-reduced .inner-halo,
+    body.quality-reduced .lens-core{
+      display:none;
+    }
+
+    body.quality-reduced .star-button,
+    body.quality-reduced .star-aura{
+      animation:none;
+    }
+
+    body.quality-reduced .copy-content{
+      transition:none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="spaceCanvas" aria-hidden="true"></canvas>
+
+  <div class="background" aria-hidden="true">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="beam one"></div>
+    <div class="beam two"></div>
+    <div class="cinema-vignette"></div>
+  </div>
+
+  <div class="white-bloom" aria-hidden="true"></div>
+
+  <div class="splash" id="splash">
+    <div class="splash-inner">
+      <div class="splash-star"></div>
+      <div class="splash-title">عناق نجمة</div>
+      <div class="splash-sub">لمسة صغيرة... وقد يفتح لك الضوء مجرّة من السكينة</div>
+    </div>
+  </div>
+
+  <main class="scene" id="scene">
+    <section class="copy-panel" aria-labelledby="message">
+      <div class="frost" aria-hidden="true"></div>
+      <div class="whisper-badge">للنور متّسع</div>
+
+      <div class="copy-viewport" aria-live="polite" aria-atomic="true">
+        <div class="copy-content" id="copyContent">
+          <p id="message" class="message">
+            هذه النجمة الصغيرة ادّخرت كل نورها لتمنحك<br>
+            عناقًا من السماء والكثير من الطمأنينة
+          </p>
+
+          <p id="subtext" class="subtext">
+            ضغطة سريعة: عناق قصير • ضغطة مطولة: عناق أعمق ثم مشهد كوني هادئ
+          </p>
+        </div>
+      </div>
+
+      <p class="hint" id="hintText">
+        المس النجمة وابقَ قليلًا... هناك شيء جميل يتسع كلما اقتربت منها ✨
+      </p>
+    </section>
+
+    <div class="stage">
+      <div class="star-shell" id="starShell">
+        <div class="ground-glow"></div>
+        <div class="charge-ring"></div>
+        <div class="star-aura"></div>
+        <div class="lens-core"></div>
+        <div class="inner-halo"></div>
+        <div class="orbit-crown crown-one"></div>
+        <div class="orbit-crown crown-two"></div>
+
+        <button class="star-button" id="starButton" type="button" aria-label="نجمة تمنحك عناقًا من السماء">
+          <span class="spark spark-a"></span>
+          <span class="spark spark-b"></span>
+          <span class="spark spark-c"></span>
+          <span class="spark spark-d"></span>
+
+          <span class="embrace-band band-left"></span>
+          <span class="embrace-band band-right"></span>
+
+          <span class="modern-star">
+            <span class="star-shape"></span>
+            <span class="star-sheen"></span>
+
+            <span class="face">
+              <span class="eye eye-left"></span>
+              <span class="eye eye-right"></span>
+              <span class="blush blush-left"></span>
+              <span class="blush blush-right"></span>
+              <span class="mouth"></span>
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      إن طال بقاؤك معها قليلًا... يتحول الحنان إلى فضاء أوسع من السكينة
+    </p>
+
+    <p class="visually-hidden" id="statusText">التجربة جاهزة.</p>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const canvas = document.getElementById("spaceCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
+
+      const root = document.documentElement;
+      const body = document.body;
+      const scene = document.getElementById("scene");
+      const splash = document.getElementById("splash");
+      const starShell = document.getElementById("starShell");
+      const starButton = document.getElementById("starButton");
+      const copyContent = document.getElementById("copyContent");
+      const message = document.getElementById("message");
+      const subtext = document.getElementById("subtext");
+      const statusText = document.getElementById("statusText");
+
+      const HOLD_BLOOM_MS = 4600;
+
+      const QUALITY_PRESETS = {
+        normal: {
+          fps: 42,
+          dpr: 1.2,
+          starCount: 72,
+          orbitCount: 18,
+          maxParticles: 110,
+          maxNebula: 5,
+          inflowBurst: 2,
+          allowRings: true,
+          allowShockwaves: true,
+          allowOrbit: true
+        },
+        low: {
+          fps: 30,
+          dpr: 1.12,
+          starCount: 52,
+          orbitCount: 12,
+          maxParticles: 80,
+          maxNebula: 4,
+          inflowBurst: 2,
+          allowRings: true,
+          allowShockwaves: true,
+          allowOrbit: true
+        },
+        reduced: {
+          fps: 24,
+          dpr: 1,
+          starCount: 28,
+          orbitCount: 0,
+          maxParticles: 34,
+          maxNebula: 2,
+          inflowBurst: 1,
+          allowRings: false,
+          allowShockwaves: false,
+          allowOrbit: false
+        }
+      };
+
+      const shortMessages = [
+        { m: "فتحت لك النجمة ذراعيها بسرعة،<br> وكأنها كانت تنتظر لمستك منذ زمن 💛", s: "هذا عناق قصير... لكنه جميل وصادق جدًا" },
+        { m: "اقتربت منك لحظة،<br> ثم وضعت حولك دفئًا صغيرًا يشبه الطمأنينة ✨", s: "بعض اللمسات تكفي لتجعل القلب أهدأ" },
+        { m: "هذه النجمة لا تحتاج سوى إبتسامة منك<br> لتقول لك إنك تستحق النور 🌟", s: "عناق قصير، ولمعة تبقى قليلًا بعده" },
+        { m: "ابتسم لك الضوء هذه المرة،<br> ثم لفّك بحنان خفيف ولطيف جدًا 🤍", s: "كل ضغطة سريعة هنا تترك أثرًا ناعمًا" },
+        { m: "واضح أنها تحب أن تراك مطمئنًا،<br> لذلك تعطيك لمعة صغيرة كلما لمستها 💫", s: "الضوء هنا يعرف كيف يكون لطيفًا" }
+      ];
+
+      const deepHugMessages = [
+        { m: "العناق طال قليلًا هذه المرة،<br> حتى صار أهدأ... وأدفأ... وأقرب ✨", s: "حين تبقى معها أكثر، تعطيك من نورها أكثر" },
+        { m: "واضح أنها لم ترد أن تتركك بسرعة،<br> فمدّت لك حضنها حتى امتلأ المكان دفئًا 💫", s: "هذا ليس مجرد عناق سريع... بل سكينة تتمدد" },
+        { m: "بقيت معها قليلًا،<br> فصار الضوء حولك ألين وأحنّ مما كان 💛", s: "بعض البقاء يصنع راحة لا تُشرح" },
+        { m: "هذه المرة لم تعانقك فقط،<br> بل بقيت ملتصقة بقلبك لحظة أطول وكأنها تطمئنه 🌙", s: "الدفء حين يطول... يصير أعمق" }
+      ];
+
+      const holdPhases = [
+        { m: "ابقَ شوي...<br> النجمة بدأت تشدّ نورها إليك برفق ✨", s: "ما زال هذا عناقًا... لكنه يزداد عمقًا" },
+        { m: "الضوء يلتف الآن حولها ببطء،<br> وكأن الفضاء كله يقترب ليصنع لك سكينة أوسع 🌌", s: "المشهد يزداد عمقًا بهدوء... خذه على مهل" },
+        { m: "اقتربت من الذروة...<br> كل شيء ينجذب إلى الداخل ليولد بعده اتساع أجمل", s: "لحظات قليلة أخرى... ثم ينفتح النور كله" }
+      ];
+
+      const bloomMessages = [
+        { m: "بلغ الضوء ذروته...<br> ثم اتسع أبيضَ كاملًا، كأن الكون كله عانقك دفعة واحدة", s: "ومن شدة النور خرج الاتساع" },
+        { m: "لم تنطفئ النجمة بعد ذلك،<br> بل صارت سديمًا يحيط بك بالكثير من الطمأنينة", s: "وهكذا صار العناق فضاءً كاملًا من السكينة" }
+      ];
+
+      const introMessage = {
+        m: "هذه النجمة الصغيرة ادّخرت كل نورها لتمنحك<br> عناقًا من السماء والكثير من الطمأنينة",
+        s: "ضغطة سريعة: عناق قصير • ضغطة مطولة: عناق أعمق ثم مشهد كوني هادئ"
+      };
+
+      let qualityMode = "normal";
+
+      const copyState = {
+        currentMain: introMessage.m,
+        currentSub: introMessage.s,
+        lastChangeAt: 0,
+        minVisible: 950,
+        pending: null,
+        transitionMs: 340,
+        timer: null
+      };
+
+      const state = {
+        mode: "idle",
+        pointerDown: false,
+        holdStart: 0,
+        holdProgress: 0,
+        embrace: 0,
+        energy: 0.24,
+        lens: 0,
+        pull: 0,
+        disk: 0,
+        bloom: 0,
+        nebula: 0,
+        bloomStart: 0,
+        nebulaStart: 0,
+        hugUntil: 0,
+        lastPhaseIndex: -1,
+        bloomMessageSwitched: false,
+        shortIndex: 0,
+        deepIndex: 0,
+        lastInflowAt: 0,
+        firstTouched: false
+      };
+
+      let cw = 0;
+      let ch = 0;
+      let dpr = 1;
+      let center = { x: 0, y: 0, r: 50 };
+      let activePointerId = null;
+      let splashHidden = false;
+      let appManifestUrl = null;
+      let isVisible = !document.hidden;
+      let rafId = 0;
+      let lastFrame = performance.now();
+
+      const backgroundStars = [];
+      const orbitBits = [];
+      const particles = [];
+      const shockwaves = [];
+      const nebulaBlobs = [];
+      const lensRings = [];
+      const spriteCache = {};
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+      let masterGain = null;
+      let holdOscA = null;
+      let holdOscB = null;
+      let holdOscC = null;
+      let holdGainA = null;
+      let holdGainB = null;
+      let holdGainC = null;
+
+      function clamp(n, min, max) {
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function hideSplash() {
+        if (splashHidden) return;
+        splashHidden = true;
+        splash.classList.add("hidden");
+      }
+
+      function applyCopyNow(main, sub) {
+        if (copyState.timer) {
+          clearTimeout(copyState.timer);
+          copyState.timer = null;
+        }
+        copyState.pending = null;
+        copyState.currentMain = main;
+        copyState.currentSub = sub;
+        message.innerHTML = main;
+        subtext.textContent = sub;
+        statusText.textContent = sub;
+        copyContent.classList.remove("changing");
+        copyState.lastChangeAt = performance.now();
+      }
+
+      function commitCopy(main, sub) {
+        message.innerHTML = main;
+        subtext.textContent = sub;
+        statusText.textContent = sub;
+        copyState.currentMain = main;
+        copyState.currentSub = sub;
+        copyState.lastChangeAt = performance.now();
+        copyContent.classList.remove("changing");
+      }
+
+      function requestCopy(main, sub, options = {}) {
+        const force = !!options.force;
+        const minVisible = options.minVisible ?? copyState.minVisible;
+        const now = performance.now();
+
+        if (!force && copyState.currentMain === main && copyState.currentSub === sub) return;
+
+        if (!force && now - copyState.lastChangeAt < minVisible) {
+          copyState.pending = { main, sub, minVisible };
+          return;
+        }
+
+        copyState.pending = null;
+
+        if (copyState.timer) {
+          clearTimeout(copyState.timer);
+          copyState.timer = null;
+        }
+
+        copyContent.classList.add("changing");
+        copyState.timer = setTimeout(() => {
+          commitCopy(main, sub);
+          copyState.timer = null;
+        }, body.classList.contains("quality-reduced") ? 0 : copyState.transitionMs);
+      }
+
+      function flushPendingCopy() {
+        if (!copyState.pending) return;
+        const now = performance.now();
+        if (now - copyState.lastChangeAt < copyState.pending.minVisible) return;
+        const next = copyState.pending;
+        copyState.pending = null;
+        requestCopy(next.main, next.sub, { force: true, minVisible: next.minVisible });
+      }
+
+      function initAudio() {
+        if (!AudioContextClass) return;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.9;
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      function createTone(freq, {
+        type = "sine",
+        delay = 0,
+        duration = 0.9,
+        volume = 0.04,
+        attack = 0.02,
+        release = 0.45,
+        detune = 0,
+        filterFreq = 1800,
+        filterQ = 0.8
+      } = {}) {
+        if (!audioCtx || !masterGain) return;
+
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        osc.detune.setValueAtTime(detune, audioCtx.currentTime + delay);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(filterFreq, audioCtx.currentTime + delay);
+        filter.Q.value = filterQ;
+
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), audioCtx.currentTime + delay + attack);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + delay + duration + release);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration + release + 0.05);
+      }
+
+      function playShortHugSound(intensity) {
+        if (!audioCtx) return;
+        const motifs = [
+          [523.25, 659.25, 783.99],
+          [587.33, 698.46, 880.00],
+          [493.88, 659.25, 739.99]
+        ];
+        const motif = motifs[Math.floor(Math.random() * motifs.length)];
+
+        createTone(motif[0], {
+          type: "sine",
+          duration: 0.55,
+          volume: 0.032 + intensity * 0.008,
+          filterFreq: 1700
+        });
+        createTone(motif[1], {
+          type: "triangle",
+          delay: 0.06,
+          duration: 0.62,
+          volume: 0.025 + intensity * 0.007,
+          filterFreq: 2200
+        });
+        createTone(motif[2], {
+          type: "sine",
+          delay: 0.13,
+          duration: 0.74,
+          volume: 0.018 + intensity * 0.006,
+          filterFreq: 2600
+        });
+        createTone(motif[2] * 2, {
+          type: "triangle",
+          delay: 0.08,
+          duration: 0.42,
+          volume: 0.009 + intensity * 0.003,
+          filterFreq: 3200
+        });
+      }
+
+      function playDeepHugSound(intensity) {
+        if (!audioCtx) return;
+        const progression = [
+          [392.00, 523.25, 659.25, 783.99],
+          [440.00, 554.37, 659.25, 880.00],
+          [349.23, 466.16, 587.33, 698.46]
+        ];
+        const chord = progression[Math.floor(Math.random() * progression.length)];
+
+        chord.forEach((note, index) => {
+          createTone(note, {
+            type: index % 2 === 0 ? "sine" : "triangle",
+            delay: index * 0.09,
+            duration: 0.92,
+            volume: 0.024 + intensity * 0.008,
+            filterFreq: 1800 + index * 300
+          });
+        });
+
+        createTone(chord[1] * 2, {
+          type: "sine",
+          delay: 0.16,
+          duration: 0.75,
+          volume: 0.011 + intensity * 0.003,
+          filterFreq: 3400
+        });
+      }
+
+      function playBloomSound() {
+        if (!audioCtx) return;
+        const bloomNotes = [261.63, 329.63, 392.00, 523.25, 659.25];
+
+        bloomNotes.forEach((note, index) => {
+          createTone(note, {
+            type: index < 2 ? "sine" : "triangle",
+            delay: index * 0.045,
+            duration: 1.35,
+            volume: 0.03,
+            filterFreq: 1500 + index * 280
+          });
+        });
+
+        createTone(783.99, {
+          type: "sine",
+          delay: 0.10,
+          duration: 1.12,
+          volume: 0.018,
+          filterFreq: 2800
+        });
+
+        createTone(1046.50, {
+          type: "triangle",
+          delay: 0.18,
+          duration: 0.95,
+          volume: 0.010,
+          filterFreq: 3800
+        });
+      }
+
+      function startHoldHum() {
+        if (!audioCtx || holdOscA) return;
+
+        holdOscA = audioCtx.createOscillator();
+        holdOscB = audioCtx.createOscillator();
+        holdOscC = audioCtx.createOscillator();
+        holdGainA = audioCtx.createGain();
+        holdGainB = audioCtx.createGain();
+        holdGainC = audioCtx.createGain();
+
+        holdOscA.type = "sine";
+        holdOscB.type = "triangle";
+        holdOscC.type = "sine";
+
+        holdOscA.frequency.setValueAtTime(146.83, audioCtx.currentTime);
+        holdOscB.frequency.setValueAtTime(220.00, audioCtx.currentTime);
+        holdOscC.frequency.setValueAtTime(293.66, audioCtx.currentTime);
+
+        holdGainA.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        holdGainB.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        holdGainC.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+
+        holdOscA.connect(holdGainA);
+        holdOscB.connect(holdGainB);
+        holdOscC.connect(holdGainC);
+        holdGainA.connect(masterGain);
+        holdGainB.connect(masterGain);
+        holdGainC.connect(masterGain);
+
+        holdGainA.gain.exponentialRampToValueAtTime(0.008, audioCtx.currentTime + 0.18);
+        holdGainB.gain.exponentialRampToValueAtTime(0.0045, audioCtx.currentTime + 0.18);
+        holdGainC.gain.exponentialRampToValueAtTime(0.0025, audioCtx.currentTime + 0.18);
+
+        holdOscA.start();
+        holdOscB.start();
+        holdOscC.start();
+      }
+
+      function updateHoldHum(progress) {
+        if (!audioCtx || !holdOscA || !holdGainA) return;
+        const now = audioCtx.currentTime;
+
+        holdOscA.frequency.linearRampToValueAtTime(146.83 + progress * 40, now + 0.06);
+        holdOscB.frequency.linearRampToValueAtTime(220.00 + progress * 70, now + 0.06);
+        holdOscC.frequency.linearRampToValueAtTime(293.66 + progress * 120, now + 0.06);
+
+        holdGainA.gain.linearRampToValueAtTime(0.007 + progress * 0.013, now + 0.06);
+        holdGainB.gain.linearRampToValueAtTime(0.004 + progress * 0.008, now + 0.06);
+        holdGainC.gain.linearRampToValueAtTime(0.002 + progress * 0.005, now + 0.06);
+      }
+
+      function stopHoldHum(fast = false) {
+        if (!audioCtx || !holdOscA || !holdGainA || !holdOscB || !holdOscC) return;
+
+        const now = audioCtx.currentTime;
+        const end = fast ? 0.08 : 0.22;
+
+        holdGainA.gain.cancelScheduledValues(now);
+        holdGainB.gain.cancelScheduledValues(now);
+        holdGainC.gain.cancelScheduledValues(now);
+
+        holdGainA.gain.exponentialRampToValueAtTime(0.0001, now + end);
+        holdGainB.gain.exponentialRampToValueAtTime(0.0001, now + end);
+        holdGainC.gain.exponentialRampToValueAtTime(0.0001, now + end);
+
+        const a = holdOscA;
+        const b = holdOscB;
+        const c = holdOscC;
+
+        setTimeout(() => {
+          try { a.stop(); } catch (e) {}
+          try { b.stop(); } catch (e) {}
+          try { c.stop(); } catch (e) {}
+        }, (end + 0.06) * 1000);
+
+        holdOscA = null;
+        holdOscB = null;
+        holdOscC = null;
+        holdGainA = null;
+        holdGainB = null;
+        holdGainC = null;
+      }
+
+      function roundedRectPath(drawCtx, x, y, width, height, radius) {
+        const r = Math.min(radius, width / 2, height / 2);
+        drawCtx.beginPath();
+        drawCtx.moveTo(x + r, y);
+        drawCtx.arcTo(x + width, y, x + width, y + height, r);
+        drawCtx.arcTo(x + width, y + height, x, y + height, r);
+        drawCtx.arcTo(x, y + height, x, y, r);
+        drawCtx.arcTo(x, y, x + width, y, r);
+        drawCtx.closePath();
+      }
+
+      function drawPolygon(drawCtx, points) {
+        drawCtx.beginPath();
+        drawCtx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) drawCtx.lineTo(points[i].x, points[i].y);
+        drawCtx.closePath();
+      }
+
+      function getStarPoints(cx, cy, outerRadius, innerRadius, points = 5) {
+        const coords = [];
+        for (let i = 0; i < points * 2; i++) {
+          const angle = -Math.PI / 2 + (Math.PI / points) * i;
+          const radius = i % 2 === 0 ? outerRadius : innerRadius;
+          coords.push({ x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius });
+        }
+        return coords;
+      }
+
+      function drawAppIcon(size) {
+        const cnv = document.createElement("canvas");
+        cnv.width = size;
+        cnv.height = size;
+        const c = cnv.getContext("2d");
+
+        roundedRectPath(c, 0, 0, size, size, size * 0.24);
+        c.clip();
+
+        const bg = c.createLinearGradient(0, 0, 0, size);
+        bg.addColorStop(0, "#2a1452");
+        bg.addColorStop(0.52, "#120824");
+        bg.addColorStop(1, "#06030d");
+        c.fillStyle = bg;
+        c.fillRect(0, 0, size, size);
+
+        const haze1 = c.createRadialGradient(size * 0.24, size * 0.18, 0, size * 0.24, size * 0.18, size * 0.36);
+        haze1.addColorStop(0, "rgba(255,219,116,0.24)");
+        haze1.addColorStop(1, "rgba(255,255,255,0)");
+        c.fillStyle = haze1;
+        c.fillRect(0, 0, size, size);
+
+        const haze2 = c.createRadialGradient(size * 0.76, size * 0.28, 0, size * 0.76, size * 0.28, size * 0.38);
+        haze2.addColorStop(0, "rgba(128,228,255,0.18)");
+        haze2.addColorStop(1, "rgba(255,255,255,0)");
+        c.fillStyle = haze2;
+        c.fillRect(0, 0, size, size);
+
+        const cx = size / 2;
+        const cy = size / 2 + size * 0.01;
+
+        const halo = c.createRadialGradient(cx, cy, size * 0.02, cx, cy, size * 0.30);
+        halo.addColorStop(0, "rgba(255,248,223,0.82)");
+        halo.addColorStop(0.26, "rgba(255,220,134,0.30)");
+        halo.addColorStop(0.58, "rgba(132,225,255,0.12)");
+        halo.addColorStop(1, "rgba(255,255,255,0)");
+        c.fillStyle = halo;
+        c.beginPath();
+        c.arc(cx, cy, size * 0.30, 0, Math.PI * 2);
+        c.fill();
+
+        c.save();
+        c.translate(cx, cy);
+
+        c.strokeStyle = "rgba(255,244,214,0.48)";
+        c.lineWidth = size * 0.022;
+        c.beginPath();
+        c.ellipse(0, 0, size * 0.28, size * 0.12, -0.20, 0, Math.PI * 2);
+        c.stroke();
+
+        c.strokeStyle = "rgba(126,225,255,0.26)";
+        c.lineWidth = size * 0.016;
+        c.beginPath();
+        c.ellipse(0, 0, size * 0.22, size * 0.09, 0.42, 0, Math.PI * 2);
+        c.stroke();
+
+        c.fillStyle = "rgba(255,222,126,0.95)";
+        c.shadowBlur = size * 0.06;
+        c.shadowColor = "rgba(255,214,115,0.42)";
+        c.beginPath();
+        c.arc(size * 0.27, -size * 0.02, size * 0.024, 0, Math.PI * 2);
+        c.fill();
+
+        c.beginPath();
+        c.arc(-size * 0.22, size * 0.01, size * 0.016, 0, Math.PI * 2);
+        c.fillStyle = "rgba(255,248,225,0.82)";
+        c.fill();
+
+        const starPoints = getStarPoints(0, 0, size * 0.18, size * 0.075, 5);
+        const starGrad = c.createLinearGradient(0, -size * 0.18, 0, size * 0.18);
+        starGrad.addColorStop(0, "#fff8d7");
+        starGrad.addColorStop(0.52, "#ffd96c");
+        starGrad.addColorStop(1, "#e7b04a");
+        c.fillStyle = starGrad;
+        c.shadowBlur = size * 0.09;
+        c.shadowColor = "rgba(255,214,115,0.46)";
+        drawPolygon(c, starPoints);
+        c.fill();
+
+        c.fillStyle = "rgba(255,255,255,0.74)";
+        c.beginPath();
+        c.ellipse(-size * 0.03, -size * 0.065, size * 0.06, size * 0.024, -0.25, 0, Math.PI * 2);
+        c.fill();
+
+        c.restore();
+        return cnv.toDataURL("image/png");
+      }
+
+      function createAppAssets() {
+        const favicon64 = drawAppIcon(64);
+        const apple180 = drawAppIcon(180);
+        const icon192 = drawAppIcon(192);
+        const icon512 = drawAppIcon(512);
+
+        document.getElementById("appFavicon").href = favicon64;
+        document.getElementById("appShortcutIcon").href = favicon64;
+        document.getElementById("appAppleTouchIcon").href = apple180;
+
+        const manifest = {
+          name: "للنور متّسع",
+          short_name: "للنور متّسع",
+          start_url: "./",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#06030d",
+          theme_color: "#10081e",
+          lang: "ar",
+          dir: "rtl",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+          ]
+        };
+
+        if (appManifestUrl) URL.revokeObjectURL(appManifestUrl);
+        appManifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+        document.getElementById("appManifest").href = appManifestUrl;
+      }
+
+      function buildSoftSprite(size, stops) {
+        const cnv = document.createElement("canvas");
+        cnv.width = size;
+        cnv.height = size;
+        const c = cnv.getContext("2d");
+        const g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        stops.forEach((stop) => g.addColorStop(stop[0], stop[1]));
+        c.fillStyle = g;
+        c.fillRect(0, 0, size, size);
+        return cnv;
+      }
+
+      function buildStarSprite(size) {
+        const cnv = document.createElement("canvas");
+        cnv.width = size;
+        cnv.height = size;
+        const c = cnv.getContext("2d");
+        c.translate(size / 2, size / 2);
+
+        c.shadowBlur = size * 0.10;
+        c.shadowColor = "rgba(255,212,110,.45)";
+
+        c.fillStyle = "#ffe28b";
+        c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const angle = -Math.PI / 2 + i * Math.PI / 5;
+          const radius = i % 2 === 0 ? size * 0.28 : size * 0.12;
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          if (i === 0) c.moveTo(x, y);
+          else c.lineTo(x, y);
+        }
+        c.closePath();
+        c.fill();
+
+        return cnv;
+      }
+
+      function buildHeartSprite(size) {
+        const cnv = document.createElement("canvas");
+        cnv.width = size;
+        cnv.height = size;
+        const c = cnv.getContext("2d");
+        c.translate(size / 2, size / 2 + size * 0.05);
+        c.scale(size / 40, size / 40);
+        c.fillStyle = "rgba(255,216,234,1)";
+        c.shadowBlur = size * 0.12;
+        c.shadowColor = "rgba(255,196,220,.4)";
+        c.beginPath();
+        c.moveTo(0, 8);
+        c.bezierCurveTo(18, -10, 26, 4, 0, 24);
+        c.bezierCurveTo(-26, 4, -18, -10, 0, 8);
+        c.fill();
+        return cnv;
+      }
+
+      function buildRingSprite(size) {
+        const cnv = document.createElement("canvas");
+        cnv.width = size;
+        cnv.height = size;
+        const c = cnv.getContext("2d");
+        c.translate(size / 2, size / 2);
+        c.strokeStyle = "rgba(255,246,216,.6)";
+        c.lineWidth = size * 0.04;
+        c.beginPath();
+        c.ellipse(0, 0, size * 0.42, size * 0.16, 0, 0, Math.PI * 2);
+        c.stroke();
+        return cnv;
+      }
+
+      function buildSpriteCache() {
+        spriteCache.dotWhite = buildSoftSprite(36, [
+          [0, "rgba(255,255,255,1)"],
+          [0.35, "rgba(255,255,255,.85)"],
+          [1, "rgba(255,255,255,0)"]
+        ]);
+
+        spriteCache.dotWarm = buildSoftSprite(40, [
+          [0, "rgba(255,243,195,1)"],
+          [0.4, "rgba(255,223,128,.9)"],
+          [1, "rgba(255,223,128,0)"]
+        ]);
+
+        spriteCache.dotCyan = buildSoftSprite(40, [
+          [0, "rgba(215,248,255,1)"],
+          [0.4, "rgba(137,232,255,.88)"],
+          [1, "rgba(137,232,255,0)"]
+        ]);
+
+        spriteCache.flash = buildSoftSprite(120, [
+          [0, "rgba(255,255,255,1)"],
+          [0.32, "rgba(255,244,190,.66)"],
+          [1, "rgba(255,255,255,0)"]
+        ]);
+
+        spriteCache.star = buildStarSprite(64);
+        spriteCache.heart = buildHeartSprite(64);
+        spriteCache.nebulaWarm = buildSoftSprite(220, [
+          [0, "rgba(255,220,130,.36)"],
+          [0.45, "rgba(255,220,130,.12)"],
+          [1, "rgba(255,220,130,0)"]
+        ]);
+        spriteCache.nebulaViolet = buildSoftSprite(220, [
+          [0, "rgba(175,135,255,.32)"],
+          [0.45, "rgba(175,135,255,.11)"],
+          [1, "rgba(175,135,255,0)"]
+        ]);
+        spriteCache.nebulaCyan = buildSoftSprite(220, [
+          [0, "rgba(138,231,255,.28)"],
+          [0.45, "rgba(138,231,255,.1)"],
+          [1, "rgba(138,231,255,0)"]
+        ]);
+        spriteCache.ring = buildRingSprite(220);
+      }
+
+      function syncCenter() {
+        const rect = starShell.getBoundingClientRect();
+        center.x = rect.left + rect.width / 2;
+        center.y = rect.top + rect.height / 2;
+        center.r = rect.width * 0.20;
+      }
+
+      function createBackgroundStars() {
+        backgroundStars.length = 0;
+        const preset = QUALITY_PRESETS[qualityMode];
+        for (let i = 0; i < preset.starCount; i++) {
+          const modeRoll = Math.random();
+          backgroundStars.push({
+            homeX: Math.random() * cw,
+            homeY: Math.random() * ch,
+            x: Math.random() * cw,
+            y: Math.random() * ch,
+            vx: 0,
+            vy: 0,
+            size: Math.random() * 8 + 3,
+            alpha: Math.random() * 0.65 + 0.18,
+            twinkle: Math.random() * Math.PI * 2,
+            colorMode: modeRoll > 0.82 ? "warm" : modeRoll > 0.66 ? "cyan" : "white"
+          });
+        }
+      }
+
+      function createOrbitBits() {
+        orbitBits.length = 0;
+        const preset = QUALITY_PRESETS[qualityMode];
+        for (let i = 0; i < preset.orbitCount; i++) {
+          orbitBits.push({
+            angle: Math.random() * Math.PI * 2,
+            radius: 48 + Math.random() * 120,
+            speed: 0.0025 + Math.random() * 0.009,
+            size: Math.random() * 12 + 8,
+            hue: Math.random() > 0.55 ? "gold" : (Math.random() > 0.5 ? "violet" : "cyan"),
+            drift: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function createLensRings() {
+        lensRings.length = 0;
+        const count = qualityMode === "normal" ? 4 : qualityMode === "low" ? 2 : 0;
+        for (let i = 0; i < count; i++) {
+          lensRings.push({
+            radius: 1.15 + i * 0.32,
+            alpha: 0.08 - i * 0.015,
+            speed: 0.00022 + i * 0.00007,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function trimParticles() {
+        const max = QUALITY_PRESETS[qualityMode].maxParticles;
+        if (particles.length > max) {
+          particles.splice(0, particles.length - max);
+        }
+      }
+
+      function spawnBurst(type, count, power) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (0.8 + Math.random() * 2) * power;
+          particles.push({
+            type,
+            x: center.x,
+            y: center.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: type === "heart" ? 20 + Math.random() * 10 : type === "flash" ? 34 + Math.random() * 22 : 12 + Math.random() * 12,
+            life: 0,
+            maxLife: type === "flash" ? 22 + Math.random() * 12 : 28 + Math.random() * 26,
+            rot: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.16,
+            alpha: 1,
+            tint: Math.random() > 0.5 ? "warm" : "cyan"
+          });
+        }
+        trimParticles();
+      }
+
+      function spawnDustFall(count) {
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            type: "dust",
+            x: center.x + (Math.random() - 0.5) * 150,
+            y: center.y + (Math.random() - 0.5) * 90,
+            vx: (Math.random() - 0.5) * 0.34,
+            vy: Math.random() * 0.42 + 0.25,
+            size: 10 + Math.random() * 8,
+            life: 0,
+            maxLife: 40 + Math.random() * 22,
+            rot: 0,
+            spin: 0,
+            alpha: 1,
+            tint: Math.random() > 0.5 ? "warm" : "white"
+          });
+        }
+        trimParticles();
+      }
+
+      function spawnInflowDust(count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = center.r * (2.1 + Math.random() * 1.7);
+          particles.push({
+            type: "dust",
+            x: center.x + Math.cos(angle) * dist,
+            y: center.y + Math.sin(angle) * dist * 0.76,
+            vx: -Math.cos(angle) * (0.28 + Math.random() * 0.36),
+            vy: -Math.sin(angle) * (0.28 + Math.random() * 0.36) * 0.76,
+            size: 8 + Math.random() * 8,
+            life: 0,
+            maxLife: 28 + Math.random() * 18,
+            rot: 0,
+            spin: 0,
+            alpha: 1,
+            tint: Math.random() > 0.5 ? "warm" : "cyan"
+          });
+        }
+        trimParticles();
+      }
+
+      function spawnShockwave(strength) {
+        if (!QUALITY_PRESETS[qualityMode].allowShockwaves) return;
+        shockwaves.push({
+          x: center.x,
+          y: center.y,
+          r: 20,
+          maxR: Math.min(cw, ch) * (0.2 + strength * 0.22),
+          alpha: 0.22 + strength * 0.16,
+          life: 0,
+          maxLife: 34
+        });
+      }
+
+      function createNebulaField(strength) {
+        const preset = QUALITY_PRESETS[qualityMode];
+        const keys = ["nebulaWarm", "nebulaViolet", "nebulaCyan"];
+        nebulaBlobs.length = 0;
+        for (let i = 0; i < preset.maxNebula; i++) {
+          nebulaBlobs.push({
+            angle: Math.random() * Math.PI * 2,
+            target: 120 + Math.random() * Math.min(cw, ch) * 0.18 * strength,
+            size: 120 + Math.random() * 100,
+            alpha: 0.14 + Math.random() * 0.10,
+            sprite: keys[i % keys.length],
+            wobble: Math.random() * Math.PI * 2,
+            speed: 0.0018 + Math.random() * 0.0024
+          });
+        }
+      }
+
+      function triggerShortHug(intensity) {
+        state.mode = "hug";
+        state.hugUntil = performance.now() + 650 + intensity * 220;
+        state.shortIndex = (state.shortIndex + 1) % shortMessages.length;
+        state.lastPhaseIndex = -1;
+
+        const msg = shortMessages[state.shortIndex];
+        requestCopy(msg.m, msg.s, { minVisible: 900 });
+
+        const base = qualityMode === "normal" ? 1 : qualityMode === "low" ? 0.7 : 0.45;
+        spawnBurst("star", Math.round(10 * base), intensity);
+        spawnBurst("heart", Math.round(4 * base), intensity);
+        spawnBurst("flash", Math.round(4 * base), intensity);
+        spawnDustFall(Math.round(10 * base));
+        playShortHugSound(intensity);
+      }
+
+      function triggerDeepHug(intensity) {
+        state.mode = "hug";
+        state.hugUntil = performance.now() + 900 + intensity * 260;
+        state.deepIndex = (state.deepIndex + 1) % deepHugMessages.length;
+        state.lastPhaseIndex = -1;
+
+        const msg = deepHugMessages[state.deepIndex];
+        requestCopy(msg.m, msg.s, { minVisible: 1020 });
+
+        const base = qualityMode === "normal" ? 1 : qualityMode === "low" ? 0.72 : 0.5;
+        spawnBurst("star", Math.round(16 * base), intensity);
+        spawnBurst("heart", Math.round(5 * base), intensity);
+        spawnBurst("flash", Math.round(7 * base), intensity);
+        spawnDustFall(Math.round(12 * base));
+        spawnShockwave(0.5 + intensity * 0.3);
+        playDeepHugSound(intensity);
+      }
+
+      function triggerBloom() {
+        if (state.mode === "bloom") return;
+
+        state.mode = "bloom";
+        state.pointerDown = false;
+        state.bloomStart = performance.now();
+        state.bloom = 0;
+        state.bloomMessageSwitched = false;
+        state.lastPhaseIndex = -1;
+
+        requestCopy(bloomMessages[0].m, bloomMessages[0].s, { force: true, minVisible: 1100 });
+
+        const base = qualityMode === "normal" ? 1 : qualityMode === "low" ? 0.65 : 0.36;
+        spawnBurst("star", Math.round(44 * base), 1.6);
+        spawnBurst("flash", Math.round(24 * base), 1.4);
+        spawnShockwave(1.2);
+        if (qualityMode !== "reduced") spawnShockwave(0.9);
+        createNebulaField(1.12);
+        stopHoldHum(true);
+        playBloomSound();
+      }
+
+      function updateHoldCopy(progress) {
+        let index = 0;
+        if (progress > 0.34) index = 1;
+        if (progress > 0.66) index = 2;
+
+        if (index !== state.lastPhaseIndex) {
+          state.lastPhaseIndex = index;
+          const phase = holdPhases[index];
+          requestCopy(phase.m, phase.s, { minVisible: 1250 });
+        }
+      }
+
+      function beginHold() {
+        if (state.mode === "bloom") return;
+
+        initAudio();
+        startHoldHum();
+        hideSplash();
+        if (!state.firstTouched) {
+          state.firstTouched = true;
+          scene.classList.add("first-touch");
+        }
+
+        state.pointerDown = true;
+        state.holdStart = performance.now();
+        state.lastPhaseIndex = -1;
+        state.mode = "holding";
+
+        const phase = holdPhases[0];
+        requestCopy(phase.m, phase.s, { force: true, minVisible: 1250 });
+
+        if (navigator.vibrate && qualityMode !== "reduced") {
+          navigator.vibrate(10);
+        }
+      }
+
+      function endHold() {
+        if (!state.pointerDown && state.mode !== "holding") return;
+
+        const duration = performance.now() - state.holdStart;
+        const progress = state.holdProgress;
+
+        state.pointerDown = false;
+        activePointerId = null;
+        stopHoldHum();
+
+        if (state.mode === "bloom") return;
+
+        if (progress >= 0.93 || duration >= HOLD_BLOOM_MS - 100) {
+          triggerBloom();
+          if (navigator.vibrate && qualityMode !== "reduced") {
+            navigator.vibrate([16, 24, 18]);
+          }
+          return;
+        }
+
+        if (duration < 340) {
+          triggerShortHug(0.78);
+        } else if (progress > 0.22 || duration > 850) {
+          triggerDeepHug(Math.max(0.85, Math.min(1.2, 0.82 + progress * 0.74)));
+        } else {
+          triggerShortHug(0.92);
+        }
+
+        state.holdProgress = 0;
+      }
+
+      function drawSprite(sprite, x, y, size, alpha, rotation) {
+        if (!sprite || alpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        if (rotation) ctx.rotate(rotation);
+        ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+        ctx.restore();
+      }
+
+      function updateState(now, dt) {
+        if (state.pointerDown && state.mode === "holding") {
+          const raw = clamp((now - state.holdStart) / HOLD_BLOOM_MS, 0, 1);
+
+          state.holdProgress = lerp(state.holdProgress, raw, 0.16);
+          state.pull = lerp(state.pull, 1 - Math.pow(1 - raw, 3), 0.08);
+          state.embrace = lerp(state.embrace, 0.30 + raw * 0.78, 0.09);
+          state.energy = lerp(state.energy, 0.36 + raw * 0.86, 0.07);
+          state.lens = lerp(state.lens, clamp((raw - 0.42) / 0.40, 0, 1), 0.08);
+          state.disk = lerp(state.disk, clamp((raw - 0.18) / 0.82, 0, 1), 0.07);
+
+          updateHoldHum(raw);
+          updateHoldCopy(raw);
+
+          const inflowEvery = qualityMode === "normal" ? 90 : qualityMode === "low" ? 130 : 220;
+          if (raw > 0.16 && now - state.lastInflowAt > inflowEvery) {
+            state.lastInflowAt = now;
+            spawnInflowDust(QUALITY_PRESETS[qualityMode].inflowBurst);
+          }
+
+          if (raw >= 1) triggerBloom();
+        } else if (state.mode === "hug") {
+          const active = now < state.hugUntil;
+
+          if (active) {
+            state.embrace = lerp(state.embrace, 0.84, 0.12);
+            state.energy = lerp(state.energy, 0.72, 0.08);
+            state.pull = lerp(state.pull, 0.08, 0.08);
+            state.lens = lerp(state.lens, 0, 0.08);
+            state.disk = lerp(state.disk, 0.04, 0.08);
+          } else {
+            state.embrace = lerp(state.embrace, 0, 0.10);
+            state.energy = lerp(state.energy, 0.24, 0.06);
+            state.pull = lerp(state.pull, 0, 0.08);
+            state.disk = lerp(state.disk, 0, 0.08);
+            if (state.embrace < 0.03) state.mode = "idle";
+          }
+
+          state.holdProgress = lerp(state.holdProgress, 0, 0.10);
+        } else if (state.mode === "bloom") {
+          const duration = qualityMode === "reduced" ? 1500 : 2100;
+          const t = clamp((now - state.bloomStart) / duration, 0, 1);
+          state.bloom = t;
+
+          if (t < 0.24) {
+            root.style.setProperty("--flash", (t / 0.24).toFixed(3));
+          } else {
+            root.style.setProperty("--flash", clamp(1 - ((t - 0.24) / 0.76), 0, 1).toFixed(3));
+          }
+
+          state.holdProgress = lerp(1, 0.10, t);
+          state.pull = lerp(1, 0.05, t);
+          state.embrace = lerp(1.12, 0.08, t);
+          state.energy = lerp(1.08, 0.42, t);
+          state.lens = lerp(1, 0, t);
+          state.disk = lerp(1, 0.16, t);
+
+          if (t > 0.44 && !state.bloomMessageSwitched) {
+            state.bloomMessageSwitched = true;
+            requestCopy(bloomMessages[1].m, bloomMessages[1].s, { force: true, minVisible: 1250 });
+          }
+
+          if (t >= 1) {
+            state.mode = "nebula";
+            state.nebula = 1;
+            state.nebulaStart = now;
+            root.style.setProperty("--flash", "0");
+          }
+        } else if (state.mode === "nebula") {
+          const duration = qualityMode === "reduced" ? 4200 : 6400;
+          const t = clamp((now - state.nebulaStart) / duration, 0, 1);
+          state.nebula = 1 - t;
+          state.energy = lerp(state.energy, 0.28 + state.nebula * 0.12, 0.05);
+          state.embrace = lerp(state.embrace, 0.07, 0.05);
+          state.pull = lerp(state.pull, 0.02 + state.nebula * 0.02, 0.05);
+          state.lens = lerp(state.lens, 0, 0.06);
+          state.disk = lerp(state.disk, 0.10 + state.nebula * 0.12, 0.05);
+          state.holdProgress = lerp(state.holdProgress, 0, 0.04);
+
+          if (t >= 1) {
+            state.mode = "idle";
+            state.nebula = 0;
+            state.disk = 0;
+            requestCopy(introMessage.m, introMessage.s, { force: true, minVisible: 900 });
+          }
+        } else {
+          state.holdProgress = lerp(state.holdProgress, 0, 0.10);
+          state.pull = lerp(state.pull, 0, 0.08);
+          state.embrace = lerp(state.embrace, 0, 0.08);
+          state.energy = lerp(state.energy, 0.24, 0.05);
+          state.lens = lerp(state.lens, 0, 0.08);
+          state.disk = lerp(state.disk, 0, 0.08);
+        }
+
+        flushPendingCopy();
+
+        starShell.classList.toggle("hug-state", state.embrace > 0.18);
+        starShell.classList.toggle("deep-hold", state.holdProgress > 0.48 && state.mode !== "bloom");
+
+        root.style.setProperty("--hold", state.holdProgress.toFixed(3));
+        root.style.setProperty("--embrace", state.embrace.toFixed(3));
+        root.style.setProperty("--energy", state.energy.toFixed(3));
+        root.style.setProperty("--lens", state.lens.toFixed(3));
+        root.style.setProperty("--ringFill", (state.holdProgress * 360).toFixed(1) + "deg");
+      }
+
+      function drawBackgroundStars(now, dt) {
+        const pullStrength = state.pull;
+
+        for (let i = 0; i < backgroundStars.length; i++) {
+          const s = backgroundStars[i];
+          const dx = center.x - s.x;
+          const dy = center.y - s.y;
+          const dist = Math.hypot(dx, dy) || 1;
+
+          if (pullStrength > 0.02) {
+            const force = (0.010 + pullStrength * 0.030) / (dist / 240 + 0.55);
+            const angle = Math.atan2(dy, dx);
+            s.vx += Math.cos(angle) * force * dt;
+            s.vy += Math.sin(angle) * force * dt;
+
+            if (pullStrength > 0.24 && qualityMode === "normal") {
+              s.vx += -Math.sin(angle) * force * 0.48 * pullStrength * dt;
+              s.vy +=  Math.cos(angle) * force * 0.48 * pullStrength * dt;
+            }
+          } else {
+            s.vx += (s.homeX - s.x) * 0.00034 * dt;
+            s.vy += (s.homeY - s.y) * 0.00034 * dt;
+          }
+
+          s.vx *= 0.972;
+          s.vy *= 0.972;
+          s.x += s.vx;
+          s.y += s.vy;
+
+          const twinkle = 0.72 + Math.sin(now * 0.0014 + s.twinkle) * 0.24;
+          const alpha = s.alpha * twinkle * (1 + state.nebula * 0.08);
+          const sprite = s.colorMode === "warm" ? spriteCache.dotWarm : s.colorMode === "cyan" ? spriteCache.dotCyan : spriteCache.dotWhite;
+          drawSprite(sprite, s.x, s.y, s.size, alpha, 0);
+        }
+      }
+
+      function drawNebula(now) {
+        if ((state.mode !== "nebula" && state.mode !== "bloom") || !nebulaBlobs.length) return;
+        const energy = state.mode === "bloom" ? clamp((state.bloom - 0.20) / 0.80, 0, 1) : state.nebula;
+
+        for (let i = 0; i < nebulaBlobs.length; i++) {
+          const blob = nebulaBlobs[i];
+          blob.angle += blob.speed * (1 + energy * 2.4) * 16;
+          const travel = blob.target * (state.mode === "bloom" ? energy * 0.62 : (1 - energy * 0.14));
+          const wobble = 10 * Math.sin(now * 0.0012 + blob.wobble);
+          const x = center.x + Math.cos(blob.angle) * (travel * 0.78 + wobble);
+          const y = center.y + Math.sin(blob.angle) * (travel * 0.46 + wobble * 0.4);
+          drawSprite(spriteCache[blob.sprite], x, y, blob.size, blob.alpha * (0.42 + energy * 0.62), 0);
+        }
+      }
+
+      function drawLensingRings(now) {
+        if (!QUALITY_PRESETS[qualityMode].allowRings || state.lens <= 0.03) return;
+
+        ctx.save();
+        ctx.globalAlpha = 0.14 + state.lens * 0.18;
+        ctx.translate(center.x, center.y);
+
+        for (let i = 0; i < lensRings.length; i++) {
+          const ring = lensRings[i];
+          const rot = now * ring.speed + ring.phase;
+          ctx.save();
+          ctx.rotate(rot);
+          const size = center.r * (ring.radius * 2.1 + state.lens * 0.36);
+          ctx.drawImage(spriteCache.ring, -size / 2, -size / 2, size, size);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawOrbitBits(now) {
+        if (!QUALITY_PRESETS[qualityMode].allowOrbit) return;
+        const intensity = state.mode === "bloom" ? 1 - state.bloom * 0.26 : Math.max(state.holdProgress, state.nebula * 0.22);
+        if (intensity <= 0.07) return;
+
+        for (let i = 0; i < orbitBits.length; i++) {
+          const bit = orbitBits[i];
+          const speedBoost = 1 + intensity * 5.4;
+          bit.angle += bit.speed * speedBoost * 16;
+
+          const squeeze = 0.36 + intensity * 0.20;
+          const shrink = 1 - intensity * 0.20;
+          const r = bit.radius * shrink + Math.sin(now * 0.001 + bit.drift) * 3;
+
+          const x = center.x + Math.cos(bit.angle) * r * 1.12;
+          const y = center.y + Math.sin(bit.angle) * r * squeeze;
+
+          const sprite = bit.hue === "gold" ? spriteCache.dotWarm : bit.hue === "cyan" ? spriteCache.dotCyan : spriteCache.dotWhite;
+          drawSprite(sprite, x, y, bit.size, 0.66, 0);
+        }
+      }
+
+      function drawCenterGlow() {
+        const radius = center.r * (2.2 + state.energy * 0.72);
+        const g = ctx.createRadialGradient(center.x, center.y, 0, center.x, center.y, radius);
+        g.addColorStop(0, "rgba(255,255,255," + (0.14 + state.energy * 0.12).toFixed(3) + ")");
+        g.addColorStop(0.18, "rgba(255,232,154," + (0.16 + state.energy * 0.10).toFixed(3) + ")");
+        g.addColorStop(0.42, "rgba(137,229,255," + (0.05 + state.energy * 0.05).toFixed(3) + ")");
+        g.addColorStop(0.70, "rgba(169,126,255," + (0.03 + state.energy * 0.04).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawParticles(dt) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life += dt;
+          const t = p.life / p.maxLife;
+          if (t >= 1) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          p.x += p.vx * dt * 0.06;
+          p.y += p.vy * dt * 0.06;
+          p.rot += p.spin;
+          p.alpha = 1 - t;
+
+          if (p.type === "dust") {
+            p.vy += 0.010 * dt;
+            const sprite = p.tint === "cyan" ? spriteCache.dotCyan : p.tint === "warm" ? spriteCache.dotWarm : spriteCache.dotWhite;
+            drawSprite(sprite, p.x, p.y, p.size * (1 + t * 0.24), p.alpha * 0.82, 0);
+            continue;
+          }
+
+          if (p.type === "flash") {
+            drawSprite(spriteCache.flash, p.x, p.y, p.size * (1.1 + t), p.alpha * 0.84, 0);
+            continue;
+          }
+
+          const sprite = p.type === "heart" ? spriteCache.heart : spriteCache.star;
+          drawSprite(sprite, p.x, p.y, p.size, p.alpha, p.rot);
+        }
+      }
+
+      function drawShockwaves(dt) {
+        if (!shockwaves.length) return;
+        ctx.save();
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const s = shockwaves[i];
+          s.life += dt;
+          const t = s.life / s.maxLife;
+
+          if (t >= 1) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+
+          const r = s.r + (s.maxR - s.r) * (1 - Math.pow(1 - t, 3));
+          ctx.globalAlpha = s.alpha * (1 - t);
+          ctx.strokeStyle = "rgba(255,244,215,.8)";
+          ctx.lineWidth = 1.8 + (1 - t) * 1.2;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function render(now, dt) {
+        ctx.clearRect(0, 0, cw, ch);
+        drawBackgroundStars(now, dt);
+        drawNebula(now);
+        drawLensingRings(now);
+        drawOrbitBits(now);
+        drawCenterGlow();
+        drawShockwaves(dt);
+        drawParticles(dt);
+      }
+
+      function animate(now) {
+        if (!isVisible) return;
+
+        const preset = QUALITY_PRESETS[qualityMode];
+        const frameDuration = 1000 / preset.fps;
+        const elapsed = now - lastFrame;
+
+        if (elapsed < frameDuration) {
+          rafId = requestAnimationFrame(animate);
+          return;
+        }
+
+        const dt = Math.min(elapsed, 40);
+        lastFrame = now;
+
+        updateState(now, dt);
+        render(now, dt);
+        rafId = requestAnimationFrame(animate);
+      }
+
+      function startAnimation() {
+        cancelAnimationFrame(rafId);
+        lastFrame = performance.now();
+        isVisible = true;
+        rafId = requestAnimationFrame(animate);
+      }
+
+      function stopAnimation() {
+        isVisible = false;
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+
+      function onPressStart(pointerId) {
+        if (state.pointerDown) return;
+        activePointerId = pointerId;
+        beginHold();
+      }
+
+      function onPressEnd(pointerId) {
+        if (!state.pointerDown) return;
+        if (activePointerId !== null && pointerId !== null && pointerId !== activePointerId) return;
+        endHold();
+      }
+
+      function resize() {
+        const preset = QUALITY_PRESETS[qualityMode];
+        dpr = Math.min(window.devicePixelRatio || 1, preset.dpr);
+        cw = Math.max(1, window.innerWidth);
+        ch = Math.max(1, window.innerHeight);
+
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        canvas.style.width = cw + "px";
+        canvas.style.height = ch + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        syncCenter();
+        createBackgroundStars();
+        createOrbitBits();
+        createLensRings();
+      }
+
+      function addInteractionEvents() {
+        starButton.addEventListener("pointerdown", function (e) {
+          e.preventDefault();
+          starButton.focus();
+          try { starButton.setPointerCapture(e.pointerId); } catch (err) {}
+          onPressStart(e.pointerId);
+        });
+
+        starButton.addEventListener("pointerup", function (e) {
+          e.preventDefault();
+          try { starButton.releasePointerCapture(e.pointerId); } catch (err) {}
+          onPressEnd(e.pointerId);
+        });
+
+        starButton.addEventListener("pointercancel", function (e) {
+          onPressEnd(e.pointerId);
+        });
+
+        window.addEventListener("pointerup", function (e) {
+          onPressEnd(e.pointerId);
+        }, { passive: true });
+
+        window.addEventListener("pointercancel", function (e) {
+          onPressEnd(e.pointerId);
+        }, { passive: true });
+
+        window.addEventListener("blur", function () {
+          onPressEnd(activePointerId);
+        });
+
+        starButton.addEventListener("keydown", function (e) {
+          if ((e.key === "Enter" || e.key === " ") && !state.pointerDown) {
+            e.preventDefault();
+            onPressStart("keyboard");
+          }
+        });
+
+        starButton.addEventListener("keyup", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onPressEnd("keyboard");
+          }
+        });
+
+        starButton.addEventListener("contextmenu", function (e) {
+          e.preventDefault();
+        });
+
+        splash.addEventListener("click", hideSplash);
+        splash.addEventListener("touchstart", hideSplash, { passive: true });
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) {
+            stopAnimation();
+            stopHoldHum(true);
+            onPressEnd(activePointerId);
+          } else {
+            syncCenter();
+            startAnimation();
+          }
+        });
+
+        window.addEventListener("resize", resize, { passive: true });
+        window.addEventListener("orientationchange", function () {
+          setTimeout(resize, 120);
+        }, { passive: true });
+
+        const observer = new ResizeObserver(function () {
+          syncCenter();
+        });
+        observer.observe(starShell);
+      }
+
+      window.addEventListener("beforeunload", function () {
+        stopHoldHum(true);
+        if (audioCtx && audioCtx.state !== "closed") {
+          try { audioCtx.close(); } catch (e) {}
+        }
+        if (appManifestUrl) URL.revokeObjectURL(appManifestUrl);
+      });
+
+      function boot() {
+        qualityMode = "normal";
+        body.classList.remove("quality-normal", "quality-low", "quality-reduced");
+        body.classList.add("quality-normal");
+        createAppAssets();
+        buildSpriteCache();
+        addInteractionEvents();
+        applyCopyNow(copyState.currentMain, copyState.currentSub);
+        resize();
+        startAnimation();
+        setTimeout(hideSplash, 1200);
+        setTimeout(hideSplash, 2400);
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
